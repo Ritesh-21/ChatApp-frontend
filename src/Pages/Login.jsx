@@ -1,14 +1,33 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { authService } from '../Service/authServices';
-import { User, Lock, LogIn } from 'lucide-react';
+import { User, Lock, LogIn, CheckCircle } from 'lucide-react';
 
 function Login() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const [successMessage, setSuccessMessage] = useState(''); // ✅ NEW
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams(); // ✅ NEW
+
+  // ✅ NEW: Check for verification success on component mount
+  useEffect(() => {
+    const verified = searchParams.get('verified');
+    const errorParam = searchParams.get('error');
+
+    if (verified === 'true') {
+      setSuccessMessage('🎉 Email verified successfully! You can now login.');
+      // Clear URL params after 5 seconds
+      setTimeout(() => {
+        setSuccessMessage('');
+        navigate('/login', { replace: true });
+      }, 5000);
+    } else if (verified === 'false' && errorParam) {
+      setError('Verification failed: ' + (errorParam === 'invalid_token' ? 'Invalid or expired link' : errorParam));
+    }
+  }, [searchParams, navigate]);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -44,6 +63,14 @@ function Login() {
             <h2 className="text-2xl font-bold text-white mb-1">Welcome Back</h2>
             <p className="text-gray-400 text-sm">Sign in to continue to your account</p>
           </div>
+
+          {/* ✅ NEW: Success Message */}
+          {successMessage && (
+            <div className="mb-4 p-3 bg-green-500/20 border border-green-500/50 rounded-lg text-green-200 text-sm backdrop-blur-sm flex items-center gap-2">
+              <CheckCircle className="w-4 h-4 flex-shrink-0" />
+              <span>{successMessage}</span>
+            </div>
+          )}
 
           {/* Error Message */}
           {error && (
