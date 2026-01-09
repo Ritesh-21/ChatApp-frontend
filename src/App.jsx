@@ -5,6 +5,7 @@ import MainPage from './Pages/MainPage';
 import Signup from './Pages/Signup';
 import Login from './Pages/Login';
 import ChatArea from './Pages/ChatArea';
+import VerifyEmail from './Pages/VerifyEmail'; // ✅ NEW: Import added
 
 function App() {
   const [onlineUserCount, setOnlineUserCount] = useState(0);
@@ -35,6 +36,7 @@ function App() {
           <Route path="/" element={<MainPage />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/verify-email" element={<VerifyEmail />} /> {/* ✅ NEW: Route added */}
           <Route 
             path="/chatarea" 
             element={

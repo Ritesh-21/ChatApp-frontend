@@ -19,7 +19,9 @@ function VerifyEmail() {
       }
 
       try {
-        const response = await axios.get(`http://localhost:8080/auth/verify?token=${token}`);
+        // ✅ CHANGED: Use environment variable instead of hardcoded localhost
+        const apiUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+        const response = await axios.get(`${apiUrl}/auth/verify?token=${token}`);
         setStatus('success');
         setMessage(response.data || 'Email verified successfully!');
         
