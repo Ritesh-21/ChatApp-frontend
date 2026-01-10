@@ -58,8 +58,8 @@ const PrivateChat = ({
       try{
 
         const response = await fetch(
-          `http://localhost:8080/api/messages/private?user1=${currentUser}&user2=${recipientUser}`
-        );
+  `https://web-production-9c04f.up.railway.app/api/messages/private?user1=${currentUser}&user2=${recipientUser}`
+)
         if(response.ok && isMounted){
           const history = await response.json();
           const processedHistory = history.map(msg => {

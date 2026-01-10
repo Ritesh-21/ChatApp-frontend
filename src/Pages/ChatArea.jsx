@@ -83,8 +83,8 @@ function ChatArea({ onUserCountChange, onSidebarToggleReady }) {
     initialFetch();
 
     // Use environment variable for WebSocket URL
-    const WS_URL = import.meta.env.VITE_WS_URL || 'http://localhost:8080/ws';
-    const socket = new SockJS(WS_URL);
+    const WS_URL = 'https://web-production-9c04f.up.railway.app/ws';
+const socket = new SockJS(WS_URL)
     
     client = new Client({
       webSocketFactory: () => socket,
