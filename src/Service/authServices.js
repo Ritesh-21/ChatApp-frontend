@@ -1,7 +1,7 @@
 import axios from "axios";
 
-// Use environment variable for production
-const API_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+// ✅ FIXED: Use Railway backend URL directly
+const API_URL = 'https://web-production-9c04f.up.railway.app';
 
 const api = axios.create({
   baseURL: API_URL,
@@ -53,16 +53,26 @@ export const authService = {
         password
       });
 
-      // After successful login
+      console.log('✅ Login response:', response.data); // Debug log
+
+      // ✅ FIXED: Backend returns { token, user }
+      const { token, user } = response.data;
+      
+      // Store token
+      localStorage.setItem('token', token);
+      
+      // Store user with color
       const userColor = generateUserColor();
       const userData = {
-        ...response.data,
+        ...user,
         color: userColor,
         loginTime: new Date().toISOString()
       };
 
       localStorage.setItem('currentUser', JSON.stringify(userData));
-      localStorage.setItem('user', JSON.stringify(response.data));
+      localStorage.setItem('user', JSON.stringify(userData));
+
+      console.log('✅ User saved to localStorage:', userData); // Debug log
 
       return {
         success: true,
@@ -100,14 +110,24 @@ export const authService = {
     } finally {
       localStorage.removeItem('currentUser');
       localStorage.removeItem('user');
+      localStorage.removeItem('token');
     }
   },
 
   fetchCurrentUser: async () => {
     try {
       const response = await api.get('/auth/getcurrentuser');
-      localStorage.setItem('user', JSON.stringify(response.data));
-      return response.data;
+      
+      const userColor = generateUserColor();
+      const userData = {
+        ...response.data,
+        color: userColor
+      };
+      
+      localStorage.setItem('user', JSON.stringify(userData));
+      localStorage.setItem('currentUser', JSON.stringify(userData));
+      
+      return userData;
     } catch (error) {
       // If unauthorized, needs to logout
       if (error.response && error.response.status === 401) {
@@ -122,17 +142,18 @@ export const authService = {
 
     try {
       if (currentUserStr) {
-        return JSON.parse(currentUserStr);
+        const user = JSON.parse(currentUserStr);
+        console.log('✅ getCurrentUser from currentUser:', user); // Debug log
+        return user;
       } else if (userStr) {
         const userData = JSON.parse(userStr);
-        const userColor = generateUserColor();
-        return {
-          ...userData,
-          color: userColor
-        };
+        console.log('✅ getCurrentUser from user:', userData); // Debug log
+        return userData;
       }
+      console.log('❌ No user found in localStorage'); // Debug log
       return null;
     } catch (error) {
+      console.error('❌ Error parsing user:', error); // Debug log
       return null;
     }
   },
@@ -160,3 +181,4 @@ export const authService = {
     }
   }
 };
+
