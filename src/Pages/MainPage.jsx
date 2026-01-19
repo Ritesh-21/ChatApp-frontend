@@ -87,7 +87,7 @@ const MainPage = () => {
 
         {/* Footer */}
         <div className="mt-20 text-center text-gray-500 px-4">
-          <p className="text-sm">© 2026 Real-time Chat Application. Made with ❤️</p>
+          <p className="text-sm"> © 2026 Real-time Chat Application. Made with ❤️ and &lt;/&gt; by Ritesh Rajput</p>
         </div>
       </div>
 
